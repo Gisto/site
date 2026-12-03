@@ -93,9 +93,15 @@ export const Hero = () => {
   const currentId = view.current;
 
   useEffect(() => {
-    galleryRef.current
-      ?.querySelector<HTMLElement>(`[data-id="${currentId}"]`)
-      ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    const gallery = galleryRef.current;
+    const target = gallery?.querySelector<HTMLElement>(`[data-id="${currentId}"]`);
+    if (!gallery || !target) return;
+    const galleryRect = gallery.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    gallery.scrollBy({
+      left: targetRect.left - galleryRect.left - (galleryRect.width - targetRect.width) / 2,
+      behavior: 'smooth',
+    });
   }, [currentId]);
 
   return (
