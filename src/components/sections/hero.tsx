@@ -4,22 +4,29 @@ import { Section } from '../section.tsx';
 import { scrollToSection } from '@/lib/utils.ts';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'dirty-react-router';
-import { useEffect, useState, useCallback } from 'react';
-import { Star, GitFork, ArrowRight } from 'lucide-react';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { Star, GitFork, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 
-const SCREENSHOTS = [
-  { id: 1, label: 'Dashboard' },
-  { id: 2, label: 'Editor' },
-  { id: 3, label: 'Search' },
-  { id: 4, label: 'Tags' },
-];
+const label = (slot: string) => slot.charAt(0).toUpperCase() + slot.slice(1).replace(/-/g, ' ');
+
+const SCREENSHOTS = Object.keys(
+  import.meta.glob('/public/app*-light-*.png', { query: '?url', import: 'default', eager: true })
+)
+  .map((path) => path.match(/app(\d+)-light-(.+)\.png$/))
+  .filter((match): match is RegExpMatchArray => match != null)
+  .map((match) => ({ id: Number(match[1]), slot: match[2], name: label(match[2]) }))
+  .sort((a, b) => a.id - b.id);
 
 export const Hero = () => {
   const { resolvedTheme } = useTheme();
   const { navigate } = useRouter();
-  const [imageIndex, setImageIndex] = useState(1);
-  const [isFading, setIsFading] = useState(false);
+  const [view, setView] = useState<{ current: number; previous: number | null }>({
+    current: SCREENSHOTS[0]?.id ?? 1,
+    previous: null,
+  });
   const [githubStats, setGithubStats] = useState({ stars: 1650, forks: 240 });
+  const [paused, setPaused] = useState(false);
+  const galleryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -40,38 +47,56 @@ export const Hero = () => {
     };
     fetchStats();
 
-    const images = SCREENSHOTS.map((s) => `/app${s.id}-${resolvedTheme}.png`);
+    const images = SCREENSHOTS.map((s) => `/app${s.id}-${resolvedTheme}-${s.slot}.png`);
     images.forEach((src) => {
       const img = new Image();
       img.src = src;
     });
 
-    const next = () => {
-      setIsFading(true);
-      setTimeout(() => {
-        setImageIndex((prev) => (prev === SCREENSHOTS.length ? 1 : prev + 1));
-        setIsFading(false);
-      }, 300);
-    };
+    if (paused || SCREENSHOTS.length < 2) return;
 
-    const interval = setInterval(next, 8000);
+    const interval = setInterval(() => {
+      setView((v) => {
+        const i = SCREENSHOTS.findIndex((s) => s.id === v.current);
+        return { previous: v.current, current: SCREENSHOTS[(i + 1) % SCREENSHOTS.length].id };
+      });
+    }, 8000);
 
     return () => clearInterval(interval);
-  }, [resolvedTheme]);
+  }, [resolvedTheme, paused]);
+
+  useEffect(() => {
+    if (view.previous == null) return;
+    const timeout = setTimeout(() => setView((v) => ({ ...v, previous: null })), 700);
+    return () => clearTimeout(timeout);
+  }, [view.previous]);
 
   const theme = resolvedTheme === 'light' ? 'light' : 'dark';
+  const current = SCREENSHOTS.find((s) => s.id === view.current) ?? SCREENSHOTS[0];
+  const src = (id: number) => {
+    const s = SCREENSHOTS.find((shot) => shot.id === id);
+    return s ? `/app${s.id}-${theme}-${s.slot}.png` : '';
+  };
 
-  const handleThumbClick = useCallback(
-    (id: number) => {
-      if (id === imageIndex) return;
-      setIsFading(true);
-      setTimeout(() => {
-        setImageIndex(id);
-        setIsFading(false);
-      }, 300);
-    },
-    [imageIndex]
-  );
+  const handleThumbClick = useCallback((id: number) => {
+    setView((v) => (v.current === id ? v : { previous: v.current, current: id }));
+  }, []);
+
+  const go = useCallback((delta: number) => {
+    setView((v) => {
+      const i = SCREENSHOTS.findIndex((s) => s.id === v.current);
+      const next = SCREENSHOTS[(i + delta + SCREENSHOTS.length) % SCREENSHOTS.length];
+      return next ? { previous: v.current, current: next.id } : v;
+    });
+  }, []);
+
+  const currentId = view.current;
+
+  useEffect(() => {
+    galleryRef.current
+      ?.querySelector<HTMLElement>(`[data-id="${currentId}"]`)
+      ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [currentId]);
 
   return (
     <div className="relative border-b border-border overflow-hidden min-h-[70vh]">
@@ -82,7 +107,7 @@ export const Hero = () => {
       <div className="absolute bottom-0 left-1/5 w-72 h-72 bg-chart-2/20 rounded-full blur-[80px] bounce-soft"></div>
       <div className="absolute bottom-1/4 right-1/6 w-80 h-80 bg-chart-3/20 rounded-full blur-[90px] float-delayed"></div>
 
-      <Section className="relative py-8 sm:py-16 lg:py-28 flex flex-col justify-center items-center">
+      <Section className="relative py-8 sm:py-16 lg:py-28 flex flex-col justify-center items-center max-w-7xl">
         <div className="mx-auto max-w-3xl text-center z-10 px-2 sm:px-0">
           <a
             href="https://github.com/Gisto/Gisto"
@@ -106,8 +131,9 @@ export const Hero = () => {
               Your snippets, finally organized.
             </h1>
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base sm:mt-4 animate-in fade-in slide-in-from-bottom duration-700 delay-700">
-              Gisto connects to your existing GitHub Gists, GitLab Snippets, or Snippet-Bin and gives
-              you search, tags, a real code editor, and structured snippet types. Works offline too.
+              Gisto connects to your existing GitHub Gists, GitLab Snippets, or Snippet-Bin and
+              gives you search, tags, a real code editor, and structured snippet types. Works
+              offline too.
             </p>
           </div>
 
@@ -141,34 +167,90 @@ export const Hero = () => {
           </button>
         </div>
 
-        <div className="mx-auto mt-8 sm:mt-24 max-w-5xl relative z-10">
+        <div className="w-full mx-auto mt-8 sm:mt-24 max-w-6xl relative z-10">
           <div
-            className="overflow-hidden rounded-xl border border-border bg-card shadow-xl relative"
+            className="relative aspect-video overflow-hidden rounded-xl border border-border bg-card shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            tabIndex={0}
+            aria-roledescription="carousel"
+            aria-label="Gisto screenshots"
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft') go(-1);
+              if (e.key === 'ArrowRight') go(1);
+            }}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
           >
+            {view.previous != null && (
+              <img
+                src={src(view.previous)}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 h-full w-full object-cover object-top"
+                loading="eager"
+              />
+            )}
             <img
-              src={`/app${imageIndex}-${theme}.png`}
-              alt="Gisto desktop app"
-              className={`w-full h-auto block transition-opacity duration-300 ease-in-out ${
-                isFading ? 'opacity-0' : 'opacity-100'
-              }`}
+              key={view.current}
+              src={src(view.current)}
+              alt={current ? `Gisto ${current.name}` : 'Gisto desktop app'}
+              className="absolute inset-0 h-full w-full object-cover object-top animate-in fade-in duration-700 ease-in-out"
               loading="eager"
             />
             <div className="absolute inset-0 pointer-events-none rounded-xl border border-white/10 shadow-[0_0_40px_hsl(var(--primary)/10)]" />
+
+            <button
+              onClick={() => go(-1)}
+              aria-label="Previous screenshot"
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 flex size-9 items-center justify-center rounded-full border border-border bg-background/80 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <button
+              onClick={() => go(1)}
+              aria-label="Next screenshot"
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 flex size-9 items-center justify-center rounded-full border border-border bg-background/80 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              <ChevronRight className="size-5" />
+            </button>
           </div>
 
-          <div className="mt-4 sm:mt-6 flex justify-center items-center gap-1.5 sm:gap-2">
-            {SCREENSHOTS.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => handleThumbClick(s.id)}
-                className={cn(
-                  'w-2.5 h-2.5 rounded-full transition-all duration-300',
-                  imageIndex === s.id
-                    ? 'bg-primary'
-                    : 'bg-border/50 hover:bg-primary/40'
-                )}
-              />
-            ))}
+          <div ref={galleryRef} className="mt-4 sm:mt-6 -mx-2 overflow-x-auto pb-2">
+            <div className="flex gap-2 px-2">
+              {SCREENSHOTS.map((s) => (
+                <button
+                  key={s.id}
+                  data-id={s.id}
+                  onClick={() => handleThumbClick(s.id)}
+                  aria-label={`Show ${s.name}`}
+                  aria-current={view.current === s.id}
+                  className="group shrink-0 w-28 sm:w-36 text-left"
+                >
+                  <div
+                    className={cn(
+                      'overflow-hidden rounded-md border bg-card transition-all duration-300',
+                      view.current === s.id
+                        ? 'border-primary ring-2 ring-primary/30'
+                        : 'border-border opacity-60 group-hover:opacity-100'
+                    )}
+                  >
+                    <img
+                      src={src(s.id)}
+                      alt=""
+                      className="aspect-video w-full object-cover object-top"
+                      loading="lazy"
+                    />
+                  </div>
+                  <span
+                    className={cn(
+                      'mt-1.5 block truncate text-[11px] transition-colors',
+                      view.current === s.id ? 'text-foreground' : 'text-muted-foreground'
+                    )}
+                  >
+                    {s.name}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </Section>
