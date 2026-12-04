@@ -74,7 +74,7 @@ const USE_CASES = [
   {
     title: 'AI Prompts & Templates',
     description:
-      'Your best prompt templates with variable slots, ready to reuse across projects and tools.',
+      'Your best prompt templates with fill-in placeholders. Open one, fill the slots, copy the result — ready to reuse across projects and tools.',
     Icon: Sparkles,
     badge: 'Prompts',
     color: 'text-chart-3',

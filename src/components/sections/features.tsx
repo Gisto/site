@@ -16,6 +16,7 @@ import {
   HardDrive,
   GitBranch,
   Shapes,
+  Command,
   ArrowRight,
 } from 'lucide-react';
 import { Link as RouterLink } from 'dirty-react-router';
@@ -75,7 +76,7 @@ const FEATURES = [
   {
     name: 'Snippet types',
     Icon: Shapes,
-    text: 'Go beyond plain snippets with to-do lists, kanban boards, structured docs, and flashcards — each with a dedicated editor and view.',
+    text: 'Go beyond plain snippets with to-do lists, kanban boards, structured docs, flashcards, and reusable templates with fill-in placeholders — each with a dedicated editor and view.',
     color: 'text-chart-2',
   },
   {
@@ -89,6 +90,12 @@ const FEATURES = [
     Icon: ExternalLink,
     text: 'Copy to clipboard, download, or open in Plunker, Carbon, JSFiddle and more — one click away.',
     color: 'text-primary',
+  },
+  {
+    name: 'Command palette',
+    Icon: Command,
+    text: 'Press Ctrl/Cmd + K to jump anywhere, create a snippet, or reload. Full keyboard shortcuts with a built-in cheat sheet.',
+    color: 'text-chart-3',
   },
   {
     name: 'Lightweight',

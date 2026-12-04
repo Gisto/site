@@ -17,7 +17,7 @@ Organize your snippets by using customized tag categories. By tagging your snipp
 
 ## Prompt Variable Interpolation
 
-You can write prompt templates with clearly defined parameter variables using curly braces:
+The best way to store prompts with parameters is the **Template** [snippet type](/documentation/snippet-types). Mark variables with double braces and Gisto turns them into fill-in fields:
 
 ```markdown
 You are a senior frontend engineer. Refactor the following React component to resolve performance leaks.
@@ -28,6 +28,8 @@ Input Code:
 Desired styling framework:
 {{CSSFramework}}
 ```
+
+Open the template snippet, fill in each placeholder, and copy the generated result. You can also give a placeholder comma-separated choices (for example `{{tone}}` with `friendly, formal, concise`) to turn it into a dropdown.
 
 ## AI Assistant Descriptions
 

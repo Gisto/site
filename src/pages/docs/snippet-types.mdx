@@ -7,7 +7,7 @@ published: 2026-11-14
 
 ## Overview
 
-Gisto supports structured snippet types beyond plain code snippets. Each type provides a dedicated editor and view, so you can keep tasks, boards, reference docs, and study material alongside your regular snippets.
+Gisto supports structured snippet types beyond plain code snippets. Each type provides a dedicated editor and view, so you can keep tasks, boards, reference docs, study material, and reusable templates alongside your regular snippets.
 
 ## Available types
 
@@ -46,6 +46,16 @@ A study snippet for memorization and review.
 - Create cards with a front and back
 - Optionally add multiple-choice answers and time limits
 - Review cards with spaced-repetition ratings (again, hard, good, easy)
+
+### Template
+
+A reusable text template with fill-in placeholders — great for prompts, emails, commit messages, and boilerplate.
+
+- Mark placeholders in the template with double braces: `{{tone}}`, `{{topic}}`
+- Each placeholder gets its own input in the view; fill them in and the result updates live
+- Add comma-separated choices to a placeholder to turn it into a dropdown, e.g. `friendly, formal, concise`
+- Unfilled placeholders stay visible in the result so nothing gets silently dropped
+- Copy the finished result to the clipboard with one click
 
 ## Creating a typed snippet
 

@@ -13,7 +13,7 @@ const ROADMAP_ITEMS = [
     phase: 'Phase 2: Documents',
     timeline: 'Active Development',
     title: 'Advanced Markdown & Templates',
-    desc: 'Adding advanced structured templates for Markdown documents, prompt engineering interpolation, and multi-file code editing views.',
+    desc: 'Reusable template snippets with fill-in placeholders and prompt interpolation have shipped. We are continuing to improve structured Markdown documents and multi-file code editing views.',
     status: 'active',
   },
   {
